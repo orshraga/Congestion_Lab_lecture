@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 · Congestion control quiz: DCTCP and TIMELY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#e2e7eb,#23292e);--card:light-dark(#ffffff,#1c2024);
+--ink:light-dark(#0b0d0f,#f1f3f5);--mut:light-dark(#4a5560,#9ca7b1);--line:light-dark(#c4ccd2,#3a4249);
+--ok:light-dark(#17803d,#4cc56b);--okbg:light-dark(#e6f4ea,#173222);--bad:light-dark(#c4302b,#ff7a70);--badbg:light-dark(#fbe9e8,#3a1d1c);
+--easy:light-dark(#dff1e4,#1d3526);--easyink:light-dark(#17632f,#86dba0);--hard:light-dark(#fde7d2,#3d2a17);--hardink:light-dark(#9a4a07,#f5b46e);
+--mark:light-dark(#fff1a8,#4a4220)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:36px 20px 60px}
+.kick{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+h1{font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--mut);margin:12px 0 0;max-width:62ch}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+button{font:600 15px/1 Inter,sans-serif;border-radius:9px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:0 16px;min-height:42px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{font-size:14px;color:var(--mut);margin:6px 0 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px 24px;margin-top:26px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qn{font-size:14px;font-weight:600;color:var(--mut)}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.chip.easy{background:var(--easy);color:var(--easyink)}.chip.hard{background:var(--hard);color:var(--hardink)}
+h2{font-size:24px;margin-bottom:14px}
+figure{margin:16px 0 18px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.sheet img{max-width:100%;height:auto;display:block;margin:0 auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px;line-height:1.5}
+figcaption b{color:var(--ink)}
+.stem{margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:4px 0 6px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--panel);font-size:14px}
+tbody th{font-weight:600;white-space:nowrap}
+.tsrc{font-size:13px;color:var(--mut);margin:0 0 16px}
+ol.opts{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:400 16px/1.5 Inter,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:0}
+.opt:hover{border-color:var(--ink)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--panel)}
+.opt .mk{display:block;font-weight:700;font-size:14px;margin-bottom:2px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:#fff}.opt.right .mk{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:#fff}.opt.wrong .mk{color:var(--bad)}
+.why{display:none;margin-top:18px;border-left:4px solid var(--ok);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 18px}
+.q.open .why{display:block}
+.why .lab{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);margin:0 0 6px}
+.why p{margin:0 0 10px;font-size:16px}.why p:last-child{margin-bottom:0}
+.fx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:inline-block}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+footer{margin-top:36px;font-size:14px;color:var(--mut)}
+footer a{color:inherit}
+@media (max-width:600px){.q{padding:20px 16px}h2{font-size:21px}tbody th{white-space:normal}}
+@media print{.bar,.legend{display:none}.why{display:block}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="kick">Lesson 6 · Homework questions</p>
+<h1>Congestion control in the data center: DCTCP and TIMELY</h1>
+<p class="sub">Four multiple-choice questions, two easier and two harder. Pick an answer to see whether it is right; the explanation opens under the question.</p>
+<div class="bar"><button id="all" aria-pressed="false">Show all answers</button><button id="reset">Reset</button></div>
+
+<!-- Question 1 -->
+<section class="q" data-c="B">
+<div class="qhead"><span class="qn">Question 1</span><span class="chip easy">Easier</span></div>
+<h2>Sawtooth or flat line?</h2>
+<figure><div class="sheet"><img src="dctcp-fig1-plot.png" width="550" height="201" alt="DCTCP Figure 1: queue length in KB over 3000 ms. The TCP curve is a sawtooth between about 330 and 620 KB; the DCTCP curve is flat near 20 to 30 KB."></div>
+<figcaption><b>DCTCP, Figure 1.</b> Two long flows from two different 1 Gb/s ports send to one 1 Gb/s port; the switch lets that port take up to 700 KB of buffer. The y axis is the queue length at that port, in KB.</figcaption></figure>
+<p class="stem">The figure shows the queue at the switch port over 3 seconds, once with TCP and once with DCTCP. Both runs reach the same throughput. What best explains the difference between the two curves?</p>
+<ol class="opts">
+<li><button class="opt" data-k="A"><span class="k">A</span><span>DCTCP sends less data than TCP. Its flows keep their windows small all the time, so the queue stays short, but the long flows give up part of their throughput in exchange.</span></button></li>
+<li><button class="opt" data-k="B"><span class="k">B</span><span>TCP keeps growing its window until the buffer overflows and then halves it, so the queue rises and falls over most of the buffer. DCTCP slows down a little each time the queue passes a small threshold K, so its queue stays short and steady.</span></button></li>
+<li><button class="opt" data-k="C"><span class="k">C</span><span>The switch empties its buffer in bursts every few hundred milliseconds, and that draws the sawtooth for TCP. DCTCP spaces its packets evenly in time, so the bursts never reach the switch and its queue stays flat.</span></button></li>
+<li><button class="opt" data-k="D"><span class="k">D</span><span>With TCP both flows share one queue at the switch port, so their packets add up. DCTCP gives each flow its own small queue at the switch, so every flow waits only behind its own packets.</span></button></li>
+</ol>
+<div class="why" aria-live="polite"><p class="lab">Correct answer: B · Explanation</p>
+<p>A long-lived TCP flow slows down only when a packet is lost, and with a 700 KB buffer that happens only when the buffer is full. Each flow then halves its window, the queue drains part of the way, and it grows again: the familiar sawtooth, here between about 330 and 620 KB (DCTCP §2.3.3).</p>
+<p>With DCTCP the switch marks packets with ECN once the queue is above K, and the sender cuts its window by α/2, where α is the share of marked packets. Small, early cuts in proportion to the congestion keep the queue near K, about 20 packets (30 KB). The paper reports the same or better throughput than TCP with 90% less buffer.</p>
+<p>A contradicts the figure: the throughput is the same. In C and D the switch, its buffer and its queue are identical in both runs; only the senders' reaction changed.</p></div>
+</section>
+
+<!-- Question 2 -->
+<section class="q" data-c="C">
+<div class="qhead"><span class="qn">Question 2</span><span class="chip hard">Harder</span></div>
+<h2>Two kinds of traffic, one queue</h2>
+<p class="stem">DCTCP's measurements found two kinds of traffic sharing the same switch ports:</p>
+<table>
+<thead><tr><th>Traffic</th><th>Flow size</th><th>What it needs</th></tr></thead>
+<tbody>
+<tr><th>Short flows: queries and short messages</th><td>2–20 KB and 100 KB–1 MB</td><td>Low latency. Queries also arrive in synchronized bursts (incast), so the switch must absorb bursts.</td></tr>
+<tr><th>Long background flows</th><td>1–100 MB</td><td>High throughput: the link should be fully used.</td></tr>
+</tbody></table>
+<p class="tsrc">In our words, after DCTCP §1–2.</p>
+<p class="stem">Which statement correctly describes what congestion control must achieve at the shared queue?</p>
+<ol class="opts">
+<li><button class="opt" data-k="A"><span class="k">A</span><span>The two needs pull in opposite directions. Long flows need a deep, full queue to reach full throughput, so the best possible outcome is a compromise: a queue kept at about half the buffer.</span></button></li>
+<li><button class="opt" data-k="B"><span class="k">B</span><span>The queue should be kept empty. If the senders together send slightly below the link rate, short flows never wait, and the long flows lose only a small part of their throughput.</span></button></li>
+<li><button class="opt" data-k="C"><span class="k">C</span><span>The queue should be kept short but never empty. A link that always has a packet to send runs at full throughput, a short queue adds little delay, and the free buffer is left to absorb bursts.</span></button></li>
+<li><button class="opt" data-k="D"><span class="k">D</span><span>The sender cannot meet both needs, so the fix belongs in the switch. A larger buffer gives the bursts room and still lets the long flows run at the full rate of the link.</span></button></li>
+</ol>
+<div class="why" aria-live="polite"><p class="lab">Correct answer: C · Explanation</p>
+<p>Full throughput needs only that the link never goes idle, and a small standing queue is enough for that. Low latency and burst tolerance need that same queue to stay short and leave free buffer. The two requirements meet in one target, which the paper states as buffer occupancies that are <mark>"persistently low, while maintaining high throughput"</mark> (DCTCP §1).</p>
+<p>Why A sounds right: it is true for TCP. TCP halves its window, so the queue must be about one bandwidth-delay product (C × RTT) deep to keep the link busy through the cut. DCTCP cuts in proportion to the congestion, so its queue swings are of order √(C × RTT) instead of C × RTT, and it can start marking at about 1/7 of the bandwidth-delay product without losing throughput (DCTCP §3.3).</p>
+<p>B wastes capacity, because the link idles whenever the queue is empty. D fails because the long flows fill a deeper buffer too, so short messages wait even longer (DCTCP §4.2.1 and §4.3).</p></div>
+</section>
+
+<!-- Question 3 -->
+<section class="q" data-c="A">
+<div class="qhead"><span class="qn">Question 3</span><span class="chip hard">Harder</span></div>
+<h2>Why did delay finally work in 2015?</h2>
+<p class="stem">Delay-based congestion control is old (TCP Vegas, 1994). In 2010 the DCTCP authors rejected delay as a signal for data centers: a backlog of 10 packets adds only 12 µs of delay at 10 Gb/s, too little for servers to measure reliably. Five years later TIMELY used the RTT as its only congestion signal, with no help from the switches, and it worked. What changed?</p>
+<ol class="opts">
+<li><button class="opt" data-k="A"><span class="k">A</span><span>The NIC hardware. The NIC timestamps when a segment is sent and when its ACK completes, and the receiving NIC sends the ACK itself, so the RTT is measured to the microsecond without host noise.</span></button></li>
+<li><button class="opt" data-k="B"><span class="k">B</span><span>The switches. They began to write their current queue length into the header of every packet, so the sender reads the queue directly instead of estimating it from the delay.</span></button></li>
+<li><button class="opt" data-k="C"><span class="k">C</span><span>The links. Data-center links became slower, so queuing delays grew to milliseconds, which is easy to measure with ordinary software timers on the server.</span></button></li>
+<li><button class="opt" data-k="D"><span class="k">D</span><span>The buffers. Switch buffers became deep enough that queues change slowly, so a software timer that samples the RTT once per millisecond is accurate enough.</span></button></li>
+</ol>
+<div class="why" aria-live="polite"><p class="lab">Correct answer: A · Explanation</p>
+<p>TIMELY's abstract credits advances in NIC hardware: the RTT can now be measured with microsecond accuracy, which is enough to estimate the switch queue. The NIC records when a segment is posted and when its ACK completes. The ACK is generated by the receiving NIC, so the receiver's processing time is left out, and the segment's serialization time is subtracted (TIMELY §3.1):</p>
+<p><span class="fx">RTT = t_completion − t_send − segment size ÷ line rate</span></p>
+<p>What is left is propagation, a constant that sets the minimum RTT, plus queuing. So a change in the RTT is a change in the queue. With software timestamps, OS scheduling and interrupts add noise larger than the 12 µs signal. To the authors' knowledge, TIMELY was the first delay-based congestion control protocol for the data center.</p>
+<p>B describes in-band network telemetry, which later schemes such as HPCC use; TIMELY needs no switch support. C and D are the opposite of what happened: links got faster and switch buffers stayed shallow, which is exactly why software timestamps were not good enough.</p></div>
+</section>
+
+<!-- Question 4 -->
+<section class="q" data-c="D">
+<div class="qhead"><span class="qn">Question 4</span><span class="chip easy">Easier</span></div>
+<h2>Which parts of TIMELY beat DCTCP?</h2>
+<figure><div class="sheet"><img src="timely-fig2-plot.png" width="610" height="214" alt="TIMELY Figure 2: two CDFs from 0 to 1000 microseconds, the switch queue length in red and the RTT measured at the end host in green. The two curves almost overlap."></div>
+<figcaption><b>TIMELY, Figure 2.</b> A 100-flow incast over a 10 Gb/s bottleneck. Red: the switch queue, converted to time. Green: the RTT measured at the end host. Both are shown as CDFs.</figcaption></figure>
+<p class="stem">In the TIMELY paper's comparison, TIMELY's 99th-percentile RTT was about 13 times lower than DCTCP's: 116 µs against 1,490 µs. Which pair of components belongs to TIMELY and explains this result?</p>
+<ol class="opts">
+<li><button class="opt" data-k="A"><span class="k">A</span><span>ECN marks from the switch when the queue passes a threshold K, and a window cut in proportion to the share of marked packets in the last window.</span></button></li>
+<li><button class="opt" data-k="B"><span class="k">B</span><span>Detection of packet loss by duplicate ACKs or a timeout, and a window that is halved after every loss and then grows by one packet per RTT.</span></button></li>
+<li><button class="opt" data-k="C"><span class="k">C</span><span>Pause frames (PFC) sent by the switch when its buffer fills, which stop the sender completely until the queue at the switch has drained.</span></button></li>
+<li><button class="opt" data-k="D"><span class="k">D</span><span>An accurate RTT measured by the NIC, which tracks the switch queue (Figure 2), and a rate update driven by the RTT gradient, which reacts as soon as the queue starts to grow.</span></button></li>
+</ol>
+<div class="why" aria-live="polite"><p class="lab">Correct answer: D · Explanation</p>
+<p>In Figure 2 the two curves almost overlap: what the host measures as RTT is the queuing at the bottleneck. The RTT is therefore a fine-grained, multi-bit congestion signal, and it needs no support from the switch.</p>
+<p>TIMELY reacts to the gradient of that signal. When the RTT rises from one sample to the next, TIMELY cuts its rate in proportion to the normalized gradient; when the RTT falls, it adds rate. It therefore acts while the queue is still building (TIMELY §4.2). DCTCP gets one bit per packet (above or below K) and adjusts once per window.</p>
+<p>A is DCTCP itself, B is classic TCP Reno, and C is PFC: the lossless Ethernet layer that RDMA runs on, under TIMELY, not part of its control law. A caveat: in the paper the two ran on different stacks (DCTCP in the kernel, TIMELY with OS bypass over PFC), so part of the gap comes from the stack. The paper reports that the lower latency did not cost throughput.</p></div>
+</section>
+
+<footer>
+<p>Sources: Alizadeh et al., <a href="https://people.csail.mit.edu/alizadeh/papers/dctcp-sigcomm10.pdf" target="_blank" rel="noopener">Data Center TCP (DCTCP)</a>, SIGCOMM 2010, Figure 1 · Mittal et al., <a href="https://people.csail.mit.edu/ghobadi/papers/timely_sigcomm_2015.pdf" target="_blank" rel="noopener">TIMELY: RTT-based Congestion Control for the Datacenter</a>, SIGCOMM 2015, Figure 2. Question text and explanations are in our words; quotation marks show the papers' own words.</p>
+</footer>
+</main>
+<script>
+(()=>{
+  const qs=[...document.querySelectorAll('.q')];
+  function show(q,pick){
+    const c=q.dataset.c;
+    q.querySelectorAll('.opt').forEach(b=>{
+      const k=b.dataset.k;b.classList.remove('right','wrong');b.setAttribute('aria-pressed','false');
+      let mk=b.querySelector('.mk');if(mk)mk.remove();
+      if(k===c){b.classList.add('right');b.children[1].insertAdjacentHTML('afterbegin','<span class="mk">✓ Correct answer</span>')}
+      else if(k===pick){b.classList.add('wrong');b.children[1].insertAdjacentHTML('afterbegin','<span class="mk">✗ Your answer: not this one</span>')}
+      if(k===pick)b.setAttribute('aria-pressed','true');
+    });
+    q.classList.add('open');
+  }
+  function clear(q){
+    q.classList.remove('open');
+    q.querySelectorAll('.opt').forEach(b=>{b.classList.remove('right','wrong');b.setAttribute('aria-pressed','false');const mk=b.querySelector('.mk');if(mk)mk.remove()});
+  }
+  qs.forEach(q=>q.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>show(q,b.dataset.k))));
+  const all=document.getElementById('all');
+  all.addEventListener('click',()=>{
+    const on=all.getAttribute('aria-pressed')!=='true';
+    all.setAttribute('aria-pressed',String(on));all.textContent=on?'Hide all answers':'Show all answers';
+    qs.forEach(q=>on?show(q,null):clear(q));
+  });
+  document.getElementById('reset').addEventListener('click',()=>{
+    all.setAttribute('aria-pressed','false');all.textContent='Show all answers';qs.forEach(clear);window.scrollTo({top:0,behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
