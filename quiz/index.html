@@ -6,10 +6,11 @@
 <title>Unit 6 congestion control: exam questions</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1417);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#555c66,#a6b0b6);--line:light-dark(#d7dde3,#2b353b);--card:light-dark(#f4f7f9,#162024);--acc:light-dark(#0b5d63,#5cc6cc);--accbg:light-dark(#e3f1f1,#123236);--ok:light-dark(#1f7a3a,#6fd08c);--okbg:light-dark(#e6f4ea,#13301d);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1714)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1c1416,#f4eeee);--mute:light-dark(#62585a,#b8acae);--line:light-dark(#ead8d9,#3b2d2f);--card:light-dark(#fdf4f4,#1f1718);--acc:light-dark(#b3191e,#ff7f7f);--accbg:light-dark(#fde6e6,#3d1618);--head:light-dark(#b3191e,#7a1216);--ok:light-dark(#1f7a3a,#6fd08c);--okbg:light-dark(#e6f4ea,#13301d);--bad:light-dark(#b3191e,#ff8a80);--badbg:light-dark(#fbe2e2,#43181a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--acc);color:light-dark(#fff,#0f1417);padding:40px 20px 32px}
+header{background:var(--head);color:#fff;padding:40px 20px 32px}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
 header .wrap{padding:0}
 h1{font:700 clamp(30px,5vw,46px)/1.05 "Space Grotesk",sans-serif;margin:0 0 12px}
@@ -18,7 +19,8 @@ header p{margin:0;max-width:62ch;font-size:16px}
 button{font:600 15px Inter,sans-serif;cursor:pointer}
 .toggle{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit}
 .toggle:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header .toggle:focus-visible{outline-color:light-dark(#fff,#0f1417)}
+header .toggle:focus-visible{outline-color:#fff}
+#theme{margin-left:auto}
 section.q{border-top:1px solid var(--line);padding:34px 0}
 section.q:first-child{border-top:0}
 .meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
@@ -38,9 +40,10 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .opt{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:400;line-height:1.45}
 .opt b{font-family:"Space Grotesk",sans-serif;color:var(--acc);flex:none;width:1.2em}
 .opt:hover{border-color:var(--acc)}
-.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.opt.sel{border-color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt.right{border-color:var(--ok);background:var(--okbg)}
-.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);box-shadow:none}
+.opt.right{box-shadow:none}
 .why{display:none;margin-top:16px;border-left:4px solid var(--ok);background:var(--card);padding:14px 16px;border-radius:0 10px 10px 0}
 .why.on{display:block}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -67,7 +70,7 @@ footer a{color:inherit}
 <header><div class="wrap">
 <h1>Unit 6 · Congestion control: exam questions</h1>
 <p>Four multiple-choice questions, two easier and two harder, on data-center congestion control: DCTCP and TIMELY. Each has an explanation line of 1–2 sentences: it is needed for full credit and can earn partial credit with a wrong choice. Pick an option and write your explanation first. Nothing is shown until you press Show answer; Show explanation then opens the full-credit explanation and the partial-credit cases.</p>
-<div class="bar"><button class="toggle" id="all" type="button" aria-pressed="false">Show all answers</button><button class="toggle" id="reset" type="button">Reset</button></div>
+<div class="bar"><button class="toggle" id="all" type="button" aria-pressed="false">Show all answers</button><button class="toggle" id="reset" type="button">Reset</button><button class="toggle" id="theme" type="button">Dark mode</button></div>
 </div></header>
 
 <main class="wrap" id="qs"></main>
@@ -171,6 +174,13 @@ const all=document.getElementById("all");
 function setAll(on){all.setAttribute("aria-pressed",on);all.textContent=on?"Hide all answers":"Show all answers";Q.forEach((_,i)=>{ansOn(i,on);expOn(i,on)})}
 all.addEventListener("click",()=>setAll(all.getAttribute("aria-pressed")!=="true"));
 document.getElementById("reset").addEventListener("click",()=>{qs.querySelectorAll(".opt").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-pressed","false")});setAll(false)});
+/* light / dark mode */
+const root=document.documentElement,tb=document.getElementById("theme"),mq=matchMedia("(prefers-color-scheme: dark)");
+const cur=()=>root.dataset.theme||(mq.matches?"dark":"light");
+function label(){tb.textContent=cur()==="dark"?"Light mode":"Dark mode";tb.setAttribute("aria-label","Switch to "+tb.textContent.toLowerCase())}
+try{const t=localStorage.getItem("u6-theme");if(t==="light"||t==="dark")root.dataset.theme=t}catch(e){}
+tb.addEventListener("click",()=>{root.dataset.theme=cur()==="dark"?"light":"dark";try{localStorage.setItem("u6-theme",root.dataset.theme)}catch(e){}label()});
+mq.addEventListener("change",label);label();
 }
 </script>
 </body>
